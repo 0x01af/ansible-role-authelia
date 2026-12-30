@@ -2,6 +2,89 @@
 # General defaults
 playbook_action: 'bootstrap' # default behavior of Ansible plays is bootstrapping and updating
 # Role defaults (add all essential facts, typically as dictionary)
-var:
-  xyz: "value"
-  excpetion: 'literal or regex'
+authelia:
+  version: '4.39.28'
+  namespace: 'authelia'
+  # test: Let's Encrypt staging certificate, notifications may be written to a file
+  # prod: Let's Encrypt production certificate, SMTP is required
+  mode: 'test'
+  
+  domain: '' # REQUIRED: cookie domain, e.g. 'example.ch'. Portal and protected apps live below it.
+  frontend:
+    fqdn: '' # empty: auth.<domain>
+
+  # Main administrator, fully managed by Ansible (vault_authelia.admin_password_hash)
+  admin:
+    username: 'admin'
+    displayname: 'Administrator'
+    email: 'admin@example.org' # REQUIRED: receives the codes for 2FA registration and password reset
+  # Further users: {username, email, displayname, groups, disabled}
+  # Created if missing (vault_authelia.user_password_hashes.<username>),
+  # afterwards the password belongs to the user (self-service).
+  users: []
+
+  # The default policy is always "deny"
+  access_control:
+    admin_domains: [] # group "admins" only, two_factor
+    user_domains: [] # groups "users" and "admins", two_factor
+    rules: [] # native Authelia rules, evaluated before the two lists above
+
+  oidc:
+    clients: [] # native Authelia client options; client_secret comes from the vault
+
+  smtp:
+    address: 'submission://smtp.gmail.com:587'
+    username: '' # empty: notifications are written to a file (mode "test" only)
+    sender: '' # empty: "Authelia <username>"
+
+  emergency_access:
+    enabled: false # true: protected apps are reachable WITHOUT Authelia (LAN + basic auth)
+    allowed_ips: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7']
+
+  # Rarely needed settings
+  advanced:
+    # hardcoding: image: 'ghcr.io/authelia/authelia'
+    # hardcoding: users_init_image: 'docker.io/mikefarah/yq:4.54.3'
+    # hardcoding: run_as_user: 1000
+    # hardcoding: resources:
+    # hardcoding:  requests: {cpu: '50m', memory: '128Mi'}
+    # hardcoding:  limits: {memory: '512Mi'} # argon2id needs 64 MiB per concurrent password check
+    # hardcoding: wait: true
+    # hardcoding: wait_timeout: 300
+
+    # use helper role: ingress_class: '' # empty: k8s.ingress.class, fallback "traefik"
+    # use helper role: cluster_issuer: '' # empty: letsencrypt-production (prod) or letsencrypt-staging (test)
+    # hardcoding: https_redirect_middleware: 'traefik-redirect-to-https@kubernetescrd' # empty: no redirect Ingress
+    
+    # hardcoding: network_policy: true # only Traefik may connect to Authelia
+    # use helper role: traefik: # where the NetworkPolicy finds Traefik
+    # use helper role:   namespace: 'kube-system'
+    # use helper role:   pod_labels:
+    # use helper role:      app.kubernetes.io/name: 'traefik'
+
+    storage:
+      class_name: 'longhorn'
+      size: '1Gi'
+    backup: # Longhorn RecurringJob for the data volume
+      enabled: true
+      schedule: '0 2 * * *'
+      retain: 14
+      max_age_hours: 48 # "housekeeping" fails if the last backup is older
+      longhorn_namespace: 'longhorn-system'
+    database:
+      type: 'sqlite' # sqlite | postgres (external server, not deployed by this role)
+      postgres:
+        address: '' # e.g. 'tcp://postgres-rw.database.svc:5432'
+        database: 'authelia'
+        username: 'authelia'
+        schema: 'public'
+
+    # hardcoding needs to be checked
+    log_level: 'info'
+    theme: 'auto'
+    default_redirection_url: ''
+    session: {inactivity: '5m', expiration: '1h', remember_me: '1M'}
+    regulation: {max_retries: 3, find_time: '2m', ban_time: '5m'}
+    password_min_score: 3 # zxcvbn score for self-service password changes (0-4)
+    passkey_counts_as_two_factor: false # experimental Authelia feature
+    config_extra: {} # merged recursively into Authelia's configuration.yml
