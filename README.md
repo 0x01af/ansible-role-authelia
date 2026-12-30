@@ -1,15 +1,18 @@
-# Ansible role for <ansible-role-template>
+# Ansible role for Authelia
 
 An Ansible role for deploying and operating
-* **ansible-role-template-function1** - <short description>
-* **ansible-role-template-function2** - <short description>
+* **Authelia** - an authentication and authorization server (IAM / IdP) with SSO and 2FA (more info here: https://www.authelia.com/)
 
 > [!NOTE]
 > It is mainly used by the project [Cloudia as foreman](https://github.com/0x01af/cloudia-4man) - but it's also usable by your own project.
 
 ## Deployment Options
 This role can deploy and operate following options:
-* self-hosted Kubernetes deployment
+* Kubernetes Deployment with plain manifests (no Helm), single replica
+  * Traefik ForwardAuth and OpenID Connect 1.0 provider
+  * users in a file on a persistent volume, with self-service password change
+  * SQLite (default) or an external PostgreSQL
+  * TLS by cert-manager, backups by Longhorn
 
 > [!IMPORTANT]
 > Please configure the role by setting the corresponding variables in your inventory.
