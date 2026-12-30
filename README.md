@@ -84,6 +84,9 @@ authelia:
 | authelia.emergency_access.enabled | false | see [Emergency access](#emergency-access) |
 | authelia.emergency_access.allowed_ips | private networks | source networks for emergency access |
 
+### Additional configuration hints
+The default policy is always `deny`. Admin domains get an additional explicit `deny`, so a wildcard in `user_domains` cannot open them. Custom `rules` come first and can override everything.
+
 ## Secrets
 Please provide the following secrets as dictionary structure based on your preferred secret handling.
 
