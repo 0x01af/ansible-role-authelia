@@ -109,9 +109,11 @@ spec:
             periodSeconds: 30
             failureThreshold: 5
           resources:
-		    # https://www.authelia.com/integration/kubernetes/introduction/#ram-usage
+		    # argon2id needs:
+			# - 1024MiB at start (https://www.authelia.com/integration/kubernetes/introduction/#ram-usage)
+			# - 64 MiB per concurrent password check (https://www.authelia.com/configuration/first-factor/file/#memory)
 			requests: {cpu: '50m', memory: '128Mi'}
-            limits: {memory: '1024Mi'} # argon2id needs 64 MiB per concurrent password check
+            limits: {memory: '1024Mi'}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
