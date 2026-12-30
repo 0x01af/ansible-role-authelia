@@ -45,10 +45,6 @@ authelia:
   advanced:
     # hardcoding: image: 'ghcr.io/authelia/authelia'
     # hardcoding: users_init_image: 'docker.io/mikefarah/yq:4.54.3'
-    # hardcoding: run_as_user: 1000
-    # hardcoding: resources:
-    # hardcoding:  requests: {cpu: '50m', memory: '128Mi'}
-    # hardcoding:  limits: {memory: '512Mi'} # argon2id needs 64 MiB per concurrent password check
     # hardcoding: wait: true
     # hardcoding: wait_timeout: 300
 
