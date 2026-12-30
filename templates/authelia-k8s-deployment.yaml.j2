@@ -52,7 +52,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: users
-          image: {{ _authelia_cfg.advanced.users_init_image }}
+          image: 'docker.io/mikefarah/yq:4.54.3'
           command: ['/bin/sh', '-ec']
           args:
             - |
@@ -79,7 +79,7 @@ spec:
             - {name: users, mountPath: /seed, readOnly: true}
       containers:
         - name: authelia
-          image: {{ _authelia_cfg.advanced.image }}:{{ _authelia_cfg.version }}
+          image: "ghcr.io/authelia/authelia:{{ authelia.version }}"
           env:
             - {name: X_AUTHELIA_CONFIG, value: /configuration/configuration.yml}
             - {name: AUTHELIA_SERVER_DISABLE_HEALTHCHECK, value: 'true'}
