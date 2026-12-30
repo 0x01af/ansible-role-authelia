@@ -7,7 +7,6 @@ kind: Service
 metadata:
   name: authelia
   namespace: {{ authelia.namespace }}
-  labels: {{ _authelia_labels | to_json }}
 spec:
   type: ClusterIP
   selector:
@@ -22,8 +21,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: authelia
-  namespace: {{ _authelia.namespace }}
-  labels: {{ _authelia_labels | to_json }}
+  namespace: {{ authelia.namespace }}
 spec:
   replicas: 1
   revisionHistoryLimit: 3
