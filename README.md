@@ -65,7 +65,24 @@ authelia:
 
 | Variable | Default Value | Description |
 | --- | --- | --- |
-| dictionary.structure | 1 | Example |
+| authelia.version | '4.39.28' | Authelia image tag |
+| authelia.namespace | 'authelia' | Kubernetes namespace |
+| authelia.mode | 'test' | `test`: Let's Encrypt staging; browsers refuse passkeys and security keys on such a certificate. `prod`: production certificate, SMTP required |
+| authelia.domain | '' (**required**) | cookie domain; portal and protected applications live below it |
+| authelia.frontend.fqdn | '' | portal, empty: `auth.<domain>` |
+| authelia.admin.username | 'admin' | main administrator, managed by Ansible |
+| authelia.admin.displayname | 'Administrator' | |
+| authelia.admin.email | '' (**required**) | |
+| authelia.users | [] | further users: `username`, `email`, `displayname`, `groups`, `disabled` |
+| authelia.access_control.admin_domains | [] | group `admins` only, two factors |
+| authelia.access_control.user_domains | [] | groups `users` and `admins`, two factors |
+| authelia.access_control.rules | [] | [native rules](https://www.authelia.com/configuration/security/access-control/), evaluated first |
+| authelia.oidc.clients | [] | [native client options](https://www.authelia.com/configuration/identity-providers/openid-connect/clients/) |
+| authelia.smtp.address | 'submission://smtp.gmail.com:587' | |
+| authelia.smtp.username | '' | empty: notifications go to a file (mode `test` only) |
+| authelia.smtp.sender | '' | empty: `Authelia <username>` |
+| authelia.emergency_access.enabled | false | see [Emergency access](#emergency-access) |
+| authelia.emergency_access.allowed_ips | private networks | source networks for emergency access |
 
 ## Secrets
 Please provide the following secrets as dictionary structure based on your preferred secret handling.
