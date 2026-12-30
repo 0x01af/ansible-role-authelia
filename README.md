@@ -37,9 +37,30 @@ Customize the deployed software by overriding the role's variables in your inven
 
 ```yaml
 ---
-# Example: <ansible-tole-template>-configs.yaml
-dictionary:
-  structure: 1
+# Example: authelia-configs.yaml
+authelia:
+  version: ''
+  namespace: 'authelia'
+  mode: "prod"
+  domain: "example.ch"                 # portal: https://auth.example.ch
+  admin:
+    email: "admin@example.ch"
+  users:
+    - username: "alice"
+      displayname: "Alice"
+      email: "alice@example.ch"
+      groups: ["users"]
+  access_control:
+    admin_domains: ["traefik.example.com", "longhorn.example.com", "zigbee2mqtt.example.com"]
+    user_domains: ["whoami.example.com"]
+  smtp:
+    username: "your.name@gmail.com"
+  oidc:
+    clients:
+      - client_id: "gatus"
+        client_name: "Gatus"
+        authorization_policy: "admins"
+        redirect_uris: ["https://status.example.ch/authorization-code/callback"]
 ```
 
 | Variable | Default Value | Description |
