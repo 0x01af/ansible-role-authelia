@@ -108,7 +108,10 @@ spec:
             httpGet: {path: /api/health, port: http}
             periodSeconds: 30
             failureThreshold: 5
-          resources: {{ _authelia_cfg.advanced.resources | to_json }}
+          resources:
+		    # https://www.authelia.com/integration/kubernetes/introduction/#ram-usage
+			requests: {cpu: '50m', memory: '128Mi'}
+            limits: {memory: '1024Mi'} # argon2id needs 64 MiB per concurrent password check
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
