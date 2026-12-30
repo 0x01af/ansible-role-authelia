@@ -1,0 +1,114 @@
+---
+# configuration.yml of Authelia, rendered by ansible-role-authelia.
+# Secrets are passed as files (AUTHELIA_*_FILE), except those which cannot be passed that way:
+# the OIDC signing key and the OIDC client secret hashes. Therefore this file is stored as a Secret.
+theme: 'auto'
+default_2fa_method: 'webauthn'
+
+server:
+  address: 'tcp://0.0.0.0:9091/'
+
+log:
+  level: 'info'
+
+totp:
+  issuer: {{ authelia.domain | to_json }}
+
+# FIDO2 security keys and passkeys: there is no "attachment" restriction on purpose
+webauthn:
+  display_name: {{ ('Authelia ' ~ authelia.domain) | to_json }}
+  enable_passkey_login: true
+  experimental_enable_passkey_uv_two_factors: {{ _authelia_cfg.advanced.passkey_counts_as_two_factor | bool | to_json }}
+  selection_criteria:
+    discoverability: 'preferred'
+    user_verification: 'preferred'
+
+authentication_backend:
+  file:
+    path: '/config/users_database.yml'
+
+password_policy:
+  zxcvbn:
+    enabled: true
+    min_score: 3
+
+{# Order matters, the first matching rule wins: custom rules, admin domains, user domains #}
+{% set acl = _authelia_cfg.access_control %}
+{% set rules = acl.rules %}
+{% if acl.admin_domains %}
+{#   The explicit "deny" stops a wildcard in user_domains from opening admin applications #}
+{%   set rules = rules + [
+       {'domain': acl.admin_domains, 'subject': ['group:admins'], 'policy': 'two_factor'},
+       {'domain': acl.admin_domains, 'policy': 'deny'}] %}
+{% endif %}
+{% if acl.user_domains %}
+{%   set rules = rules + [{'domain': acl.user_domains, 'subject': ['group:admins', 'group:users'], 'policy': 'two_factor'}] %}
+{% endif %}
+{% if not rules %}
+{#   Authelia refuses "deny" without any rule. The portal is not behind ForwardAuth, so this rule has no effect #}
+{%   set rules = [{'domain': _authelia_fqdn, 'policy': 'two_factor'}] %}
+{% endif %}
+access_control:
+  default_policy: 'deny'
+  rules: {{ rules | to_json }}
+
+session:
+  cookies:
+    - domain: {{ _authelia_cfg.domain | to_json }}
+      authelia_url: {{ ('https://' ~ _authelia_fqdn) | to_json }}
+{% if _authelia_cfg.advanced.default_redirection_url %}
+      default_redirection_url: {{ _authelia_cfg.advanced.default_redirection_url | to_json }}
+{% endif %}
+      inactivity: {{ _authelia_cfg.advanced.session.inactivity | to_json }}
+      expiration: {{ _authelia_cfg.advanced.session.expiration | to_json }}
+      remember_me: {{ _authelia_cfg.advanced.session.remember_me | to_json }}
+
+regulation: {{ _authelia_cfg.advanced.regulation | to_json }}
+
+storage:
+{% if _authelia_cfg.advanced.database.type == 'postgres' %}
+  postgres:
+    address: {{ _authelia_cfg.advanced.database.postgres.address | to_json }}
+    database: {{ _authelia_cfg.advanced.database.postgres.database | to_json }}
+    schema: {{ _authelia_cfg.advanced.database.postgres.schema | to_json }}
+    username: {{ _authelia_cfg.advanced.database.postgres.username | to_json }}
+{% else %}
+  local:
+    path: '/config/db.sqlite3'
+{% endif %}
+
+notifier:
+{% if _authelia_cfg.smtp.username %}
+  smtp:
+    address: {{ _authelia_cfg.smtp.address | to_json }}
+    username: {{ _authelia_cfg.smtp.username | to_json }}
+    sender: {{ (_authelia_cfg.smtp.sender or ('Authelia <' ~ _authelia_cfg.smtp.username ~ '>')) | to_json }}
+{% else %}
+  filesystem:
+    filename: '/config/notification.txt'
+{% endif %}
+{% if _authelia_cfg.oidc.clients %}
+{%   set ns = namespace(clients=[]) %}
+{%   for item in _authelia_cfg.oidc.clients %}
+{%     set client = {'client_name': item.client_id, 'authorization_policy': 'two_factor',
+                     'scopes': ['openid', 'profile', 'email', 'groups']} | combine(item) %}
+{%     if not client.public | default(false) %}
+{%       set client = client | combine({'client_secret': vault_authelia.oidc_client_secret_hashes[item.client_id]}) %}
+{%     endif %}
+{%     set ns.clients = ns.clients + [client] %}
+{%   endfor %}
+
+identity_providers:
+  oidc:
+    jwks:
+      - key: {{ vault_authelia.oidc_jwks_private_key | to_json }}
+    authorization_policies:
+      # use in a client as authorization_policy: 'admins'
+      admins:
+        default_policy: 'deny'
+        rules:
+          - policy: 'two_factor'
+            subject: 'group:admins'
+    clients: {{ ns.clients | to_json }}
+{% endif %}
+
