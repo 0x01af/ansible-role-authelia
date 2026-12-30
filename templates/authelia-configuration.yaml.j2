@@ -15,6 +15,7 @@ totp:
   issuer: {{ authelia.domain | to_json }}
 
 # FIDO2 security keys and passkeys: there is no "attachment" restriction on purpose
+# https://www.authelia.com/configuration/second-factor/webauthn/
 webauthn:
   display_name: {{ ('Authelia ' ~ authelia.domain) | to_json }}
   enable_passkey_login: true
@@ -62,6 +63,10 @@ session:
       inactivity: {{ _authelia_cfg.advanced.session.inactivity | to_json }}
       expiration: {{ _authelia_cfg.advanced.session.expiration | to_json }}
       remember_me: {{ _authelia_cfg.advanced.session.remember_me | to_json }}
+    # Only add below if an external root domain app CANNOT use OIDC:
+    # - domain: 'domain2.ch'
+    #  authelia_url: 'https://domain2.ch'
+    #  name: 'authelia_session_domain2'
 
 regulation: {{ _authelia_cfg.advanced.regulation | to_json }}
 
