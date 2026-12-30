@@ -22,9 +22,9 @@ The project **Cloudia as foreman** can control Ansible plays by setting variable
 | `playbook_action` Value | Description |
 | --- | --- |
 | **bootstrap** (default) | install/update/configure, it's the typically behavior of Ansible playbooks |
-| **housekeeping** | save/backup/clean logs/remove temporary/verify/validate/test |
-| **shutdown** | save/backup/stop |
-| **uninstall** | save/backup/stop/uninstall/remove files |
+| **housekeeping** | check health and configuration, check the age of the last backup |
+| **shutdown** | scale Authelia to 0 (protected applications stay locked) |
+| **uninstall** | remove Authelia (Please be aware, that everything will be deleted) |
 
 > [!NOTE]
 > If your own project doesn't use `playbook_action`, than the Ansible role works as expected: It only bootstraps the options.
